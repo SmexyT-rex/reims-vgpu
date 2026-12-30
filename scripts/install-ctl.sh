@@ -251,7 +251,7 @@ case "$OS/$ARCH" in
     PLATFORM=linux-x86_64
     QEMU_TARGETS=(x86_64-softmmu aarch64-softmmu)
     QEMU_CONFIGURE=(--enable-kvm --disable-sdl --enable-gtk
-      --enable-slirp --enable-libusb --enable-spice --enable-gnutls
+      --enable-slirp --enable-libusb --enable-usb-redir --enable-spice --enable-gnutls
       --enable-zstd --disable-vnc-jpeg --disable-curses "$GLIB_LIMIT")
     ;;
   MINGW*/x86_64 | MSYS*/x86_64)
@@ -311,7 +311,7 @@ case "$OS/$ARCH" in
     PLATFORM=linux-arm64
     QEMU_TARGETS=(aarch64-softmmu)
     QEMU_CONFIGURE=(--enable-kvm --disable-sdl --disable-gtk --enable-slirp
-      --enable-libusb --enable-gnutls --enable-zstd --disable-vnc-jpeg
+      --enable-libusb --enable-usb-redir --enable-gnutls --enable-zstd --disable-vnc-jpeg
       --disable-curses "$GLIB_LIMIT")
     ;;
   *) die "reims-ctl runs x86-64 VMs on Linux and Windows x86-64 hosts, and arm64 VMs on arm64 Macs, arm64 Linux, and Linux and Windows on x86-64; this is $OS on $ARCH" ;;
@@ -594,18 +594,20 @@ fi
 apt_pkgs=(build-essential git curl ca-certificates pkg-config python3 python3-venv ninja-build
   flex bison bzip2 cmake binutils clang libglib2.0-dev libpixman-1-dev libslirp-dev
   zlib1g-dev libfdt-dev libpipewire-0.3-dev libpulse-dev libasound2-dev libusb-1.0-0-dev
+  libusbredirparser-dev python3-gi gir1.2-gtk-3.0
   libspice-server-dev libgnutls28-dev libzstd-dev libvulkan1 vulkan-tools
   libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev
   libxtst-dev libxkbcommon-dev libwayland-dev libwayland-bin libdecor-0-dev
   libegl-dev libgl-dev libdrm-dev libgbm-dev libdbus-1-dev libudev-dev libgtk-3-dev)
 pacman_pkgs=(base-devel git curl python ninja pkgconf flex bison bzip2 cmake clang
-  glib2 pixman libslirp zlib dtc pipewire libpulse alsa-lib libusb spice gnutls zstd vulkan-icd-loader vulkan-tools
+  glib2 pixman libslirp zlib dtc pipewire libpulse alsa-lib libusb usbredir python-gobject spice gnutls zstd vulkan-icd-loader vulkan-tools
   libx11 libxext libxrandr libxcursor libxi libxfixes libxss libxtst libxkbcommon
   wayland libdecor mesa libdrm dbus systemd-libs gtk3)
 # Fedora's names for the same, each checked as rpm -q --whatprovides finds it.
 dnf_pkgs=(gcc gcc-c++ make git curl ca-certificates pkgconf-pkg-config python3 ninja-build
   flex bison bzip2 cmake binutils clang glib2-devel pixman-devel libslirp-devel
   zlib-devel libfdt-devel pipewire-devel pulseaudio-libs-devel alsa-lib-devel libusb1-devel
+  usbredir-devel python3-gobject
   spice-server-devel gnutls-devel libzstd-devel vulkan-loader vulkan-tools
   libX11-devel libXext-devel libXrandr-devel libXcursor-devel libXi-devel libXfixes-devel
   libXScrnSaver-devel libXtst-devel libxkbcommon-devel wayland-devel libdecor-devel

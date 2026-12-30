@@ -10,6 +10,7 @@
 
 #import "RgfxMetalDevice.h"
 #include "RgfxLog.hpp"
+#include "RgfxClipboard.hpp"
 #include "RgfxLogOnce.hpp"
 
 #import "RgfxBinaryArchive.h"
@@ -1498,6 +1499,7 @@ RGFX_LOG_UNRECOGNIZED
 	// where it takes nothing from a full pool, and asked of the host (RgfxCopyReserve).
 	_copyReserve = std::make_unique<RgfxCopyReserve>(_region, _serializer, self, _slabs.get(),
 	                                                 _poolSource.get());
+	rgfxStartClipboard();
 	return self;
 }
 

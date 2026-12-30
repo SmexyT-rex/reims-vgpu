@@ -3382,6 +3382,7 @@ fn refind_gpu(
 /// where [`refind_gpu`] may save the settings; `command` applies them before printing.
 #[derive(Debug, Default)]
 pub struct StartExtras {
+    pub(crate) clipboard: Option<PathBuf>,
     args: Vec<String>,
     /// KEY=VALUE sets one for the run; KEY= drops the VM's own KEY for the run and unsets
     /// nothing: QEMU still gets a KEY reims-ctl sets or inherits
@@ -3435,7 +3436,7 @@ impl StartExtras {
 
     /// Whether there is nothing to add.
     fn is_none(&self) -> bool {
-        self.args.is_empty() && self.env.is_empty()
+        self.args.is_empty() && self.env.is_empty() && self.clipboard.is_none()
     }
 
     /// Adds the arguments and environment to `c` in memory.
@@ -3677,10 +3678,15 @@ fn run_qemu(
             Some(format!("{}: {note}", vm.name()))
         });
     let sock = prepare_run(vm)?;
+    let mut inv = inv.clone();
+    if let Some(socket) = &extras.clipboard {
+        crate::clipboard::attach(&mut inv.args, socket, vm.config.profile)?;
+    } else if matches!(runs, Runs::Back(_)) {
+        crate::clipboard::restore(vm, &mut inv.args)?;
+    }
     // The markers that keep the host's usbmuxd off the VM's iOS devices, before QEMU takes them.
     crate::usb::hold_ios(Some(vm), &[]);
 
-    let mut inv = inv.clone();
     let mut tries = 0;
     let (left_copy, mut by_script) = match runs {
         Runs::Boot { left_copy } => (left_copy, None),
@@ -3766,6 +3772,11 @@ fn run_qemu(
                 }
                 #[cfg(target_os = "linux")]
                 crate::shutdown_lock::beside(vm, p, &launch, manager);
+                if let Some(socket) = &extras.clipboard
+                    && let Err(e) = crate::clipboard::start(vm, socket, p)
+                {
+                    progress(&format!("VM running without clipboard sharing: {e:#}"));
+                }
                 let unheard = qemu::unheard_note(&run_log(&vm.qemu_log()));
                 return Ok((p, note, short.into_iter().chain(unheard).collect()));
             }

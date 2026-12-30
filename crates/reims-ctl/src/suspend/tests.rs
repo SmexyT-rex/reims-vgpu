@@ -2068,3 +2068,18 @@ fn a_suspend_is_refused_without_room_or_with_a_usb_disk() {
         assert!(refuse_usb_storage(&vm, &devices(&stick)).is_ok());
     }
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn clipboard_restore_keeps_the_usb_device_and_rebinds_the_socket() {
+    let env = Env::new("clipboard-restore");
+    let vm = vm(&env);
+    let mut args = vec!["-device".to_owned(), "usb-redir,chardev=other".to_owned()];
+    crate::clipboard::attach(&mut args, Path::new("previous.hid"), vm.config.profile).unwrap();
+    let mut saved = cleaned(args.clone());
+    crate::clipboard::restore(&vm, &mut saved).unwrap();
+    assert_eq!(saved[5], args[5]);
+    assert_ne!(saved[3], args[3]);
+    assert_eq!(saved[1], args[1]);
+    assert!(runtime::StartExtras::default().clipboard.is_none());
+}

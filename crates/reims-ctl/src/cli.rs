@@ -154,6 +154,10 @@ pub enum Cmd {
         /// follow. Nothing is saved: the next start without it opens the windows again.
         #[arg(long)]
         headless: bool,
+        /// Share copied plain text both ways with the Ubuntu desktop for this boot.
+        /// Requires the Reims graphics bundle in Tahoe. Only use with a trusted guest.
+        #[arg(long)]
+        clipboard: bool,
         /// More QEMU arguments for this start only, as one shell-quoted string; they add to
         /// the VM's own and are not saved. Quote an argument with spaces in '...' or "...", and
         /// one with a backslash, as a Windows path has, in '...': a backslash anywhere else is
@@ -1884,14 +1888,18 @@ pub fn main(cli: Cli) -> Result<i32> {
         } => delete(&name, keep_files, yes)?,
         Cmd::Start {
             name,
+            clipboard,
             headless,
             extra_args,
             env,
             discard_suspended,
             yes,
         } => {
-            let extras = runtime::StartExtras::parse(extra_args.as_deref(), &env)?;
+            let mut extras = runtime::StartExtras::parse(extra_args.as_deref(), &env)?;
             start_cmd(&name, discard_suspended, yes, |vm| {
+                if clipboard {
+                    extras.clipboard = Some(crate::clipboard::prepare(vm)?);
+                }
                 prepare_and_warn(vm, host)?;
                 start_and_wait(vm, host, headless, &extras)
             })?;
@@ -5999,6 +6007,16 @@ mod tests {
         let file = paths::home().join("no-such-driver.json");
         let said = format!("the GPU's driver file {} does not exist", file.display());
         assert_eq!(e, said);
+    }
+
+    #[test]
+    fn clipboard_is_opt_in_for_one_start() {
+        for (args, expected) in [(vec!["--clipboard"], true), (vec![], false)] {
+            let cmd = Cli::try_parse_from(["reims-ctl", "start", "t"].into_iter().chain(args))
+                .unwrap()
+                .command;
+            assert!(matches!(cmd, Some(Cmd::Start { clipboard, .. }) if clipboard == expected));
+        }
     }
 
     /// `start --headless` is the start's alone, off unless given; its help names the viewer, the

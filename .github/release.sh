@@ -107,7 +107,7 @@ LINUX_LIBRARIES=(ld-linux-x86-64.so.2 ld-linux-aarch64.so.1 libX11.so.6 libasoun
   libgdk_pixbuf-2.0.so.0 libgio-2.0.so.0 libglib-2.0.so.0 libgmodule-2.0.so.0 libgnutls.so.30
   libgobject-2.0.so.0 libgtk-3.so.0 libm.so.6 libpipewire-0.3.so.0
   libpixman-1.so.0 libpng16.so.16 libpulse.so.0 libseccomp.so.2 libslirp.so.0
-  libspice-server.so.1 libudev.so.1 libusb-1.0.so.0 libxkbcommon.so.0 libz.so.1
+  libspice-server.so.1 libudev.so.1 libusb-1.0.so.0 libusbredirparser.so.1 libxkbcommon.so.0 libz.so.1
   libzstd.so.1)
 # What an archive carries of the guest's side, at its path in the checkout: the kext sets
 # reims-ctl adds to an x86-64 VM's OpenCore image and to an arm64 VM's Ambrosia bundle, and the
@@ -1061,11 +1061,11 @@ repository() { # REPO DIR
 desktop_lacks() {
   cat <<'EOF'
 - A new Debian, Ubuntu, Arch Linux or openSUSE with GNOME or KDE Plasma, and a new Fedora KDE, have
-  all of those libraries but libfdt, libslirp and libspice-server. To install them:
-  Debian, Ubuntu: sudo apt install libfdt1 libslirp0 libspice-server1
-  Arch Linux: sudo pacman -S --needed dtc libslirp spice
-  Fedora: sudo dnf install libfdt libslirp spice-server
-  openSUSE: sudo zypper install libfdt1 libslirp0 libspice-server1
+  all of those libraries but libfdt, libslirp, libspice-server and libusbredirparser. To install them:
+  Debian, Ubuntu: sudo apt install libfdt1 libslirp0 libspice-server1 libusbredirparser1t64
+  Arch Linux: sudo pacman -S --needed dtc libslirp spice usbredir
+  Fedora: sudo dnf install libfdt libslirp spice-server usbredir
+  openSUSE: sudo zypper install libfdt1 libslirp0 libspice-server1 libusbredirparser1
 EOF
 }
 

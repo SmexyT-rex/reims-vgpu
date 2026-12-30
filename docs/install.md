@@ -81,14 +81,17 @@ else. What your computer still lacks for a VM, it lists, and `reims-ctl doctor` 
 
 On Linux the programs use your distribution's own libraries, so its updates cover them. Debian,
 Ubuntu, Arch Linux and openSUSE with GNOME or KDE Plasma, and Fedora KDE, come with all of them but
-three, which you install once:
+the following, which you install once:
 
 | your system | command |
 |---|---|
-| Debian, Ubuntu | `sudo apt install libfdt1 libslirp0 libspice-server1` |
-| Arch Linux | `sudo pacman -S --needed dtc libslirp spice` |
-| Fedora | `sudo dnf install libfdt libslirp spice-server` |
-| openSUSE | `sudo zypper install libfdt1 libslirp0 libspice-server1` |
+| Debian, Ubuntu | `sudo apt install libfdt1 libslirp0 libspice-server1 libusbredirparser1t64` |
+| Arch Linux | `sudo pacman -S --needed dtc libslirp spice usbredir` |
+| Fedora | `sudo dnf install libfdt libslirp spice-server usbredir` |
+| openSUSE | `sudo zypper install libfdt1 libslirp0 libspice-server1 libusbredirparser1` |
+
+For `--clipboard` on Ubuntu, the desktop needs X11 or XWayland and the GTK 3 Python
+bindings (`python3-gi gir1.2-gtk-3.0`). The source installer includes both packages.
 
 In a terminal it's `reims-ctl`. On Windows the script adds its `bin` folder to your own `Path`. On
 Linux and a Mac it puts a small file that starts it in `~/.local/bin` where your shell looks there,

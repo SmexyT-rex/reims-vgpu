@@ -767,10 +767,11 @@ fn not_found(trace: &str) -> Vec<String> {
 
 /// Arch Linux's packages of the libraries a release archive's programs load, reims-ctl's window's
 /// ([`WINDOW_LIBRARIES`]) among them, by its package lists of 2026-12-24.
-const ARCH_PACKAGES: [(&str, &[&str]); 20] = [
+const ARCH_PACKAGES: [(&str, &[&str]); 21] = [
     ("dtc", &["libfdt.so.1"]),
     ("libslirp", &["libslirp.so.0"]),
     ("spice", &["libspice-server.so.1"]),
+    ("usbredir", &["libusbredirparser.so.1"]),
     ("libpng", &["libpng16.so.16"]),
     ("pixman", &["libpixman-1.so.0"]),
     ("libepoxy", &["libepoxy.so.0"]),

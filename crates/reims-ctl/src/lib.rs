@@ -24,6 +24,7 @@ mod build_stamp;
 mod build_version;
 mod cells;
 mod cli;
+mod clipboard;
 mod commands;
 mod compact;
 mod copy;

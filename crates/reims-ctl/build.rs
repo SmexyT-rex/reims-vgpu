@@ -82,6 +82,12 @@ fn wlan_code(list: &Path) -> String {
 
 /// The set in `prebuilt` (`name` in messages), as an `Option<&[Kext]>` expression.
 fn set_code(prebuilt: &Path, name: &str) -> String {
+    let record = prebuilt.join("sources.toml");
+    println!("cargo::rerun-if-changed={}", record.display());
+    let arch = if name.ends_with("-arm64e") { "ARM" } else { "X86" };
+    let clipboard = std::fs::read_to_string(record)
+        .is_ok_and(|s| s.contains("guest/bundle/src/RgfxClipboard.mm"));
+    println!("cargo::rustc-env=REIMS_CLIPBOARD_{arch}={clipboard}");
     let manifest = prebuilt.join("set.toml");
     println!("cargo::rerun-if-changed={}", manifest.display());
     match std::fs::read_to_string(&manifest) {

@@ -322,10 +322,15 @@ TEST_LIBS = $(CI_KERNEL) $(AIR_REFLECTED) $(patsubst %,$(BUILD)/%.metallib,air_a
 	stage_attributes predicated_arguments undecided_locations stitchable stitch_constants patch \
 	stage_in_oracle oracle_bundle_ds program_scope annotations pipeline_refusals)
 
-test: $(SER_TESTBIN) $(AIR_TESTBIN) $(SHELL_TESTBIN) $(TEST_LIBS) $(INHERIT_TESTBIN) \
+$(BUILD)/clipboard_tests: tests/clipboard_tests.cpp src/RgfxClipboard.hpp
+	@mkdir -p $(@D)
+	$(CXX) -arch $(ARCH) $(CXXFLAGS) $< -o $@
+
+test: $(BUILD)/clipboard_tests $(SER_TESTBIN) $(AIR_TESTBIN) $(SHELL_TESTBIN) $(TEST_LIBS) $(INHERIT_TESTBIN) \
 	$(MEMBERS_TESTBIN) $(TOOLS_TESTBIN) $(VIDEO_TESTBIN) $(VIDEO_H265_TESTBIN) $(VIDEO_DRIVER_TESTBIN) \
 	$(BUNDLEBIN)
 	bash tests/bundle_exit_check.sh $(BUNDLEBIN) $(CORE_OBJ_ARCH) $(SHELL_OBJ_ARCH) $(VIDEO_OBJ_ARCH)
+	arch -$(ARCH) $(BUILD)/clipboard_tests
 	arch -$(ARCH) $(SER_TESTBIN)
 	RGFX_AIR_ARGUMENTS=$(BUILD)/air_arguments.metallib RGFX_AIR_MODULE=$(AIR_MODULE) \
 		RGFX_AIR_ARGUMENTS_OLD=$(BUILD)/air_arguments_old.metallib \

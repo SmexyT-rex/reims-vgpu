@@ -1684,11 +1684,23 @@ reims-ctl and reims-util would build for MSVC, which links only with Visual
 Studio's `link.exe`. QEMU's `usb-redir` device connects a guest USB port
 to a chardev speaking the usbredir protocol. It is in the Windows build so
 that a program on the host speaking that protocol can give a VM a USB
-device. No VM reims-ctl starts has a `usb-redir` device: its own USB
+device. On Windows reims-ctl uses no `usb-redir` device. Its own USB
 passthrough is for x86-64 VMs there and uses `usb-host` ("x86-64 macOS guests:
 USB passthrough on Windows hosts"). The build gets the parser from MSYS2's
 `mingw-w64-clang-x86_64-usbredir` package, and the install stops where the
 QEMU it staged lists no `usb-redir` device.
+
+On Linux, `start --clipboard` adds a `usb-redir` device on the last xHCI controller.
+A private Unix socket connects QEMU to the Ubuntu desktop helper. The helper checks
+QEMU's pid and uid before exchanging reports and exits on disconnect. The USB HID
+has VID:PID `1234:5243`, vendor usage page `0xff31`, usage 1. Its unnumbered 1024-byte
+feature report is read with GET_REPORT for a host copy and written with SET_REPORT
+for a guest copy. A report starts with the four bytes `RCB1` followed by three
+little-endian 32-bit integers giving the nonzero copy number, byte offset and total
+UTF-8 length. Up to 1008 bytes follow, zero padded. An all-zero report is idle.
+Only contiguous chunks of one copy are published. Offset zero starts a new copy.
+The guest adapter runs in the Reims bundle in Finder and checks the console user.
+USB traffic stays off the main queue and the graphics rings.
 
 With `REIMS_INSTALL_SKIP_HOST_CHECKS=1` in its environment, install.ps1
 skips the hypervisor platform's step, its check and its turning on, and

@@ -305,6 +305,29 @@ We tried this with macOS 15.8.5: it found the iPhone we made up on that network,
 on found the VM. It works with a cable only, not over Wi-Fi, and not on a Mac or on Windows
 ([why](known-issues.md#bridge-works-only-on-linux-with-a-cable)).
 
+## Share plain text between Ubuntu and Tahoe
+
+With Reims graphics, start a trusted VM for one boot with
+
+```sh
+reims-ctl start tahoe --clipboard
+```
+
+This connects the Ubuntu desktop clipboard to the active macOS desktop. Copy text with
+Ctrl+C in Ubuntu and paste with Command+V in Tahoe, or copy with Command+C in Tahoe and
+paste with Ctrl+V in Ubuntu. A new copy in either desktop replaces the other clipboard,
+including when you copy a password. Leave the flag off to keep them separate.
+
+The host helper starts with QEMU. The guest side starts when Finder loads Reims graphics
+after login. Neither side sends its old clipboard at launch. Sharing takes nonempty UTF-8
+text up to 1 MiB, including line breaks. Images, files and formatting stay local. Firmware
+and the login screen have no desktop clipboard. Sharing ends when QEMU exits, including
+on suspend. Use a fresh boot for the next shared session.
+
+The Ubuntu helper uses GTK 3 through Python and the desktop's X11 or XWayland connection.
+The source installer includes its dependencies. The virtual USB device needs no network,
+Remote Login, extra guest files or login item.
+
 ## The window takes your keyboard shortcuts
 
 Each of the guest's displays opens in a window the library owns (`crates/reims-vgpu-window`).
